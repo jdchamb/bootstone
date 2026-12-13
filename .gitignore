@@ -1,0 +1,55 @@
+# Rust / Cargo
+/target/
+**/*.rs.bk
+Cargo.lock
+
+# Build & EFI Outputs
+/build/
+/isos/
+*.efi
+*.EFI
+*.iso
+*.ISO
+*.img
+*.IMG
+*.bin
+startup.nsh
+
+# Nix & Direnv
+result
+result-*
+.direnv/
+.envrc
+
+# Repomix Outputs
+repomix-output.*
+repomix-output.xml
+repomix-output.txt
+repomix-output.json
+
+# QEMU, Firmware & Logs
+*.qcow2
+*.raw
+*.vmdk
+*.fd
+*.log
+*.tmp
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# Editor & Tooling
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Secure Boot Keys & Vendor Binaries
+keys/
+vendor/
+*~

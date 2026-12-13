@@ -1,0 +1,41 @@
+[package]
+name = "bootstone"
+version = "0.1.0"
+edition = "2021"
+authors = ["Joshua Daniel Chambers <joshua@chambers-net.org>"]
+license = "GPL-3.0-only"
+description = "A memory-safe, bare-metal UEFI ISO multi-bootloader"
+
+[dependencies]
+# Official Rust OSDev UEFI framework (https://github.com/rust-osdev/uefi-rs):
+# - "alloc": Enables Rust heap collections (Vec, String, Box) via UEFI BootServices pool memory.
+# - "logger": Routes `log::info!()` macro calls directly to the UEFI text/serial console.
+# - "panic_handler": Catches bare-metal panics safely and prints diagnostic state before halting.
+# - "global_allocator": Registers the UEFI memory allocator as Rust's #[global_allocator].
+uefi = { version = "0.31", features = ["alloc", "logger", "panic_handler", "global_allocator"] }
+
+# Standard lightweight logging facade (https://github.com/rust-lang/log)
+log = "0.4"
+
+# Pure no_std bitfield manipulation and zero-cost byte deserialization
+bitflags = "2.4"
+zerocopy = { version = "0.7", features = ["derive"] }
+
+# Bare-metal compiler profiles:
+# - `panic = "abort"`: Required on bare-metal because there is no OS stack unwinder.
+# - `opt-level = "z"`: Optimizes binary size so the `.efi` payload fits easily in small ESPs.
+# - `lto = true`: Link-Time Optimization across all crates to eliminate dead code.
+# - `overflow-checks = true`: Enforces runtime integer bounds checks even in release builds
+#   to prevent integer overflow vulnerabilities when parsing untrusted disk structures.
+[profile.dev]
+panic = "abort"
+opt-level = "z"
+lto = true
+
+[profile.release]
+panic = "abort"
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
+overflow-checks = true

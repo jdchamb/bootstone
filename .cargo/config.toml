@@ -1,0 +1,31 @@
+# ==============================================================================
+# Cargo Compiler & Linker Configuration (.cargo/config.toml)
+# ==============================================================================
+# This file configures how the Rust compiler (`rustc`) and LLVM PE/COFF linker
+# (`lld-link`) build bare-metal UEFI executables without a host operating system.
+
+[build]
+# Default build target if `--target` is not passed on the command line.
+# `scripts/build.sh` overrides this automatically based on your host CPU.
+target = "x86_64-unknown-uefi"
+
+[target.x86_64-unknown-uefi]
+# Allows `cargo run --target x86_64-unknown-uefi` to launch QEMU directly.
+runner = "./scripts/run_qemu.sh --arch=x86_64"
+rustflags = [
+    # Enable standard 64-bit x86 SIMD registers required by the UEFI ABI.
+    "-C", "target-feature=+sse,+sse2",
+    # Tell the PE32+ linker to mark the binary as a boot-time UEFI Application
+    # (Subsystem 10 =IMAGE_SUBSYSTEM_EFI_APPLICATION) rather than a Windows EXE.
+    "-C", "link-arg=/subsystem:efi_application",
+    # Set the PE32+ entry point symbol to `efi_main` (defined in src/main.rs).
+    "-C", "link-arg=/entry:efi_main",
+]
+
+[target.aarch64-unknown-uefi]
+# Allows `cargo run --target aarch64-unknown-uefi` to launch ARM64 QEMU directly.
+runner = "./scripts/run_qemu.sh --arch=aarch64"
+rustflags = [
+    "-C", "link-arg=/subsystem:efi_application",
+    "-C", "link-arg=/entry:efi_main",
+]
